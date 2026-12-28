@@ -3,11 +3,11 @@
 Plateforme Big Data Lakehouse + Lambda temps réel. Projet Big Data 2026-2027, ENIT.
 **Équipe :** Mohamed Aziz Ncir, Ahmed Ben Chaaben, Amine Sridi. **Encadrante :** Mariem Zaouali.
 
-[![Le tableau de bord en direct](docs/direct.gif)](video/demo.mp4)
+[![Le tableau de bord en direct](docs/direct.gif)](video/demo.mp4?raw=true)
 
 | | |
 |---|---|
-| **Vidéo de démonstration** (2 min 54, voix et sous-titres en français) | [video/demo.mp4](video/demo.mp4) |
+| **Vidéo de démonstration** (2 min 54, voix et sous-titres en français) | [Télécharger demo.mp4](video/demo.mp4?raw=true) (4 Mo) |
 | **Rapport** (PDF) | [rapport/rapport.pdf](rapport/rapport.pdf) |
 | **Preuves** : les commandes et leurs sorties réelles, étape par étape | [preuves/BILAN.md](preuves/BILAN.md) |
 | **Exigences du cahier des charges et TPs couverts** | [docs/6-exigences.md](docs/6-exigences.md) |
