@@ -137,7 +137,7 @@ def main():
     n = len(NARR); filt = "".join(f"[{i}:a]aresample=48000,apad=pad_dur={MARGE}[a{i}];" for i in range(n)) + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,loudnorm=I=-16:TP=-1.5[o]"
     subprocess.run(["ffmpeg", "-y", "-v", "error", *son, "-filter_complex", filt, "-map", "[o]", "-ar", "48000", "-c:a", "aac", "-b:a", "128k", str(T / "son.m4a")], check=True)
     tmp = T / "demo.tmp.mp4"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(T / "images.txt"), "-i", str(T / "son.m4a"), "-map", "0:v", "-map", "1:a", "-vf", "scale=out_range=tv,format=yuv420p", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "copy", "-movflags", "+faststart", "-t", f"{f / 30:.3f}", str(tmp)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(T / "images.txt"), "-i", str(T / "son.m4a"), "-map", "0:v", "-map", "1:a", "-vf", "scale=out_range=tv,format=yuv420p", "-r", "30", "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "25", "-c:a", "aac", "-b:a", "80k", "-ac", "1", "-movflags", "+faststart", "-t", f"{f / 30:.3f}", str(tmp)], check=True)
     tmp.rename(R / "video/demo.mp4"); print("video/demo.mp4")
 
 
