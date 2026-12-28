@@ -1,0 +1,10 @@
+digraph { rankdir=LR; nodesep=.2; ranksep=.32
+node[shape=box style="rounded,filled" color="#7b8794" fontname="DejaVu Sans" fontsize=12 margin=".12,.10"]
+edge[color="#52606d"]
+subgraph cluster_1{label="PHASE 1 : BATCH" fontname="DejaVu Sans" style="rounded,filled" color="#cfe0f5" fillcolor="#f1f7fe"
+node[fillcolor=white] a[label="Préparer\n1 à 3"] b[label="HDFS\nMapReduce\n4 et 5"] c[label="PostgreSQL\nSqoop, Hive\n6 à 8"] e[label="Bronze, Silver\nGold\n9 à 12"]}
+subgraph cluster_2{label="PHASE 2 : TEMPS RÉEL (YARN et Hive arrêtés)" fontname="DejaVu Sans" style="rounded,filled" color="#f6d5c3" fillcolor="#fff6f1"
+node[fillcolor=white] f[label="Kafka\nCassandra\n13 et 14"] g[label="Direct et tableau\nde bord\n15 et 16"]}
+subgraph cluster_3{label="PHASE 3 : VÉRIFIER" fontname="DejaVu Sans" style="rounded,filled" color="#c9e7dc" fillcolor="#f1fbf7"
+node[fillcolor=white] h[label="Réconciliation\n17"] i[label="Time travel\nCompaction\n18"]}
+a->b->c->e->f->g->h->i }

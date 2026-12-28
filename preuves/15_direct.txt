@@ -1,0 +1,111 @@
+==============================================================================
+ETAPE 15/18 : direct - Kafka -> Spark Streaming -> Cassandra (TP3-4)
+Deux matchs en direct, alertes, tableau de bord
+28/12/2026 21:41:28
+==============================================================================
+
+$ docker compose up -d namenode datanode spark-master spark-worker-1 outils kafka-1 kafka-2 kafka-3 cassandra dashboard
+ Container foot-lakehouse-kafka-1-1 Running 
+ Container foot-lakehouse-spark-master-1 Running 
+ Container foot-lakehouse-namenode-1 Running 
+ Container foot-lakehouse-outils-1 Running 
+ Container foot-lakehouse-kafka-2-1 Running 
+ Container foot-lakehouse-cassandra-1 Running 
+ Container foot-lakehouse-datanode-1 Running 
+ Container foot-lakehouse-kafka-3-1 Running 
+ Container foot-lakehouse-dashboard-1 Running 
+ Container foot-lakehouse-spark-worker-1-1 Running 
+ Container foot-lakehouse-cassandra-1 Waiting 
+ Container foot-lakehouse-cassandra-1 Healthy 
+
+$ docker compose exec -T kafka-1 bash -c "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092 --delete --if-exists --topic actions-foot; sleep 4; /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:9092 --create --topic actions-foot --partitions 3 --replication-factor 3 --config min.insync.replicas=2"
+Created topic actions-foot.
+
+$ docker compose exec -T cassandra bash -c "cqlsh -e 'TRUNCATE football.tranches_direct'; cqlsh -e 'TRUNCATE football.alertes'; cqlsh -e 'TRUNCATE football.fil_actions'; cqlsh -e 'TRUNCATE football.mesures_flux'"
+
+$ docker compose exec -T namenode bash -c "hdfs dfs -rm -r -f -skipTrash /checkpoints"
+Deleted /checkpoints
+
+$ docker compose exec -T spark-master bash -c "/opt/spark/bin/spark-submit --total-executor-cores 2 --executor-memory 900m --driver-memory 900m /opt/projet/04_flux.py --zero --inactivite 45"
+FLUX PRET
+
+>>> OUVREZ http://localhost:3000 : les matchs commencent <<<
+>>> Bonus, les 32 equipes : http://localhost:3000/equipes <<<
+
+$ docker compose exec -T outils bash -c "python /kafka/producteur.py --vitesse 60"
+minute   0 du match envoyee
+[archive] lot 1 : +91 messages (total 91)
+minute  10 du match envoyee
+[archive] lot 2 : +630 messages (total 721)
+minute  20 du match envoyee
+[archive] lot 3 : +756 messages (total 1477)
+
+$ docker compose exec -T cassandra bash -c "cqlsh -k football -e "SELECT minute, equipe, points, moyenne, ecart FROM tranches_direct WHERE id_match = 3857275 ORDER BY debut_tranche DESC LIMIT 4""
+minute  30 du match envoyee
+ minute | equipe  | points | moyenne | ecart
+--------+---------+--------+---------+-------
+     27 | Tunisie |      0 |  10.386 |    -1
+     28 |  France |      0 |  13.819 | -0.96
+     24 | Tunisie |     19 |  10.386 |  0.83
+     24 |  France |     34 |  13.819 |   1.4
+(4 rows)
+[archive] lot 4 : +858 messages (total 2335)
+minute  40 du match envoyee
+[archive] lot 5 : +842 messages (total 3177)
+minute  50 du match envoyee
+[archive] lot 6 : +687 messages (total 3864)
+
+$ docker compose exec -T cassandra bash -c "cqlsh -k football -e "SELECT minute, equipe, points, moyenne, ecart FROM tranches_direct WHERE id_match = 3857275 ORDER BY debut_tranche DESC LIMIT 4""
+ minute | equipe  | points | moyenne | ecart
+--------+---------+--------+---------+-------
+     54 | Tunisie |      1 |  10.386 |  -0.9
+     54 |  France |      0 |  13.819 | -0.96
+     51 | Tunisie |     11 |  10.386 |  0.06
+     51 |  France |     11 |  13.819 |  -0.2
+(4 rows)
+minute  60 du match envoyee
+[archive] lot 7 : +728 messages (total 4592)
+minute  70 du match envoyee
+[archive] lot 8 : +574 messages (total 5166)
+minute  80 du match envoyee
+[archive] lot 9 : +878 messages (total 6044)
+
+$ docker compose exec -T cassandra bash -c "cqlsh -k football -e "SELECT minute, equipe, points, moyenne, ecart FROM tranches_direct WHERE id_match = 3857275 ORDER BY debut_tranche DESC LIMIT 4""
+ minute | equipe  | points | moyenne | ecart
+--------+---------+--------+---------+-------
+     85 | Tunisie |      0 |  10.386 |    -1
+     85 |  France |     10 |  13.819 | -0.27
+     82 | Tunisie |      0 |  10.386 |    -1
+     82 |  France |     45 |  13.819 |  2.17
+(4 rows)
+minute  90 du match envoyee
+[archive] lot 10 : +676 messages (total 6720)
+minute 100 du match envoyee
+Messages envoyes : 7307 (dont 149 doublons simules) | erreurs : 0
+Messages par partition : {0: 3638, 2: 3669}
+[archive] lot 11 : +557 messages (total 7277)
+[archive] lot 12 : +30 messages (total 7307)
+FLUX TERMINE (plus de nouveaux messages)
+
+$ docker compose exec -T cassandra bash -c "cqlsh -k football -e 'SELECT minute, equipe, points, moyenne, ecart FROM alertes; SELECT minute, equipe, joueur FROM fil_actions WHERE est_but = 1 ALLOW FILTERING; SELECT SUM(messages) AS messages, AVG(latence_s) AS latence_moyenne_s, MAX(latence_s) AS latence_max_s FROM mesures_flux'"
+ minute | equipe    | points | moyenne | ecart
+--------+-----------+--------+---------+-------
+     24 |  Danemark |     43 |  15.341 |  2.27
+     77 | Australie |     33 |     8.2 |  2.82
+     82 |    France |     45 |  13.819 |  2.17
+     92 |    France |     61 |  13.819 |  3.28
+     97 |    France |     62 |  13.819 |  3.35
+(5 rows)
+ minute | equipe    | joueur
+--------+-----------+---------------
+     59 | Australie | Mathew Leckie
+     57 |   Tunisie |  Wahbi Khazri
+(2 rows)
+ messages | latence_moyenne_s | latence_max_s
+----------+-------------------+---------------
+     7307 |           2.04824 |          3.82
+(1 rows)
+Warnings :
+Aggregation query used without partition key
+
+--- REUSSI (244 s) ---

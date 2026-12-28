@@ -1,0 +1,17 @@
+==============================================================================
+ETAPE 17/18 : reconciliation - Architecture Lambda (TP4)
+Vue temps reel = vue batch
+28/12/2026 21:45:32
+==============================================================================
+
+$ docker compose exec -T spark-master bash -c "/opt/spark/bin/spark-submit /opt/projet/05_reconciliation.py"
+=== Aucune perte, aucun doublon ===
+actions dans les 2 matchs     : 7158
+messages recus de Kafka       : 7307 (dont 149 doublons simules)
+actions distinctes archivees  : 7158
+silver avant / apres le MERGE : 227479 / 234637 (+7158)
+=== Vue temps reel (Cassandra) contre vue batch (Iceberg) ===
+tranches comparees : 86 | tranches differentes : 0
+RESULTAT : OK, les deux couches concordent
+
+--- REUSSI (47 s) ---

@@ -1,0 +1,15 @@
+==============================================================================
+ETAPE 1/18 : verifier - Docker
+Docker est pret
+28/12/2026 20:38:18
+==============================================================================
+
+$ docker version --format "Docker {{.Server.Version}}"
+Docker 29.5.2
+
+$ docker compose version
+Docker Compose version v5.1.3
+Memoire donnee a Docker : 7.6 Go | processeurs : 12
+VERIFICATION TERMINEE
+
+--- REUSSI (1 s) ---

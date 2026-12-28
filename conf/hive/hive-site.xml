@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- Metastore : base PostgreSQL -->
+  <property><name>javax.jdo.option.ConnectionDriverName</name><value>org.postgresql.Driver</value></property>
+  <property><name>javax.jdo.option.ConnectionURL</name><value>jdbc:postgresql://postgres:5432/metastore</value></property>
+  <property><name>javax.jdo.option.ConnectionUserName</name><value>hive</value></property>
+  <property><name>javax.jdo.option.ConnectionPassword</name><value>hive_password</value></property>
+  <property><name>hive.metastore.uris</name><value>thrift://hive-metastore:9083</value></property>
+  <property><name>metastore.metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <!-- Les donnees vivent sur HDFS -->
+  <!-- Hive 4 impose deux dossiers distincts : tables gerees (ACID) et tables externes (dont Iceberg) -->
+  <property><name>metastore.warehouse.dir</name><value>hdfs://namenode:9000/user/hive/gere</value></property>
+  <property><name>metastore.warehouse.external.dir</name><value>hdfs://namenode:9000/user/hive/warehouse</value></property>
+  <!-- HiveServer2 et Tez en mode local -->
+  <property><name>hive.server2.enable.doAs</name><value>false</value></property>
+  <property><name>hive.execution.engine</name><value>tez</value></property>
+  <property><name>tez.local.mode</name><value>true</value></property>
+  <property><name>tez.runtime.optimize.local.fetch</name><value>true</value></property>
+  <property><name>mapreduce.framework.name</name><value>local</value></property>
+  <property><name>hive.tez.exec.inplace.progress</name><value>false</value></property>
+  <property><name>hive.exec.submit.local.task.via.child</name><value>false</value></property>
+  <property><name>hive.exec.scratchdir</name><value>/opt/hive/scratch_dir</value></property>
+  <property><name>hive.user.install.directory</name><value>/opt/hive/install_dir</value></property>
+  <property><name>hive.exec.dynamic.partition.mode</name><value>nonstrict</value></property>
+</configuration>

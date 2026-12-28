@@ -1,0 +1,23 @@
+==============================================================================
+ETAPE 6/18 : postgres - PostgreSQL (TP2)
+Le referentiel est charge
+28/12/2026 20:54:17
+==============================================================================
+
+$ docker compose exec -T postgres bash -c "psql -q -U postgres -d football -v ON_ERROR_STOP=1 -f /sql/01_schema.sql"
+psql:/sql/01_schema.sql:3: NOTICE:  table "matchs" does not exist, skipping
+psql:/sql/01_schema.sql:3: NOTICE:  table "equipes" does not exist, skipping
+psql:/sql/01_schema.sql:3: NOTICE:  table "types_action" does not exist, skipping
+ table_source | count 
+--------------+-------
+ equipes      |    32
+ types_action |    33
+ matchs       |    64
+(3 rows)
+     coup_envoi      | domicile  | exterieur |      phase       
+---------------------+-----------+-----------+------------------
+ 2022-11-30 15:00:00 | Australie | Danemark  | Phase de groupes
+ 2022-11-30 15:00:00 | Tunisie   | France    | Phase de groupes
+(2 rows)
+
+--- REUSSI (0 s) ---

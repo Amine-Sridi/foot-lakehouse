@@ -1,0 +1,35 @@
+==============================================================================
+ETAPE 4/18 : hdfs - HDFS (TP1)
+Les fichiers sont stockes et sains sur HDFS
+28/12/2026 20:52:58
+==============================================================================
+
+$ docker compose exec -T namenode bash -c "hdfs dfs -mkdir -p /football/texte && hdfs dfs -put -f /data/brut/historique /football/ && hdfs dfs -put -f /data/prepare/actions.tsv /football/texte/"
+
+$ docker compose exec -T namenode bash -c "hdfs dfs -du -s -h /football/historique /football/texte; hdfs dfs -count /football/historique; hdfs dfs -ls /football/historique | head -5"
+184.6 M  184.6 M  /football/historique
+15.3 M   15.3 M   /football/texte
+           1           62          193526951 /football/historique
+Found 62 items
+-rw-r--r--   1 root supergroup    3128208 2026-12-28 19:53 /football/historique/3857254.json
+-rw-r--r--   1 root supergroup    3753326 2026-12-28 19:53 /football/historique/3857255.json
+-rw-r--r--   1 root supergroup    2758185 2026-12-28 19:53 /football/historique/3857256.json
+-rw-r--r--   1 root supergroup    3135863 2026-12-28 19:53 /football/historique/3857258.json
+
+$ docker compose exec -T namenode bash -c "hdfs dfs -tail /football/texte/actions.tsv | tail -4"
+2022-12-18	19:57:22	3869685	Argentine	Tir	Gonzalo Ariel Montiel	125
+2022-12-18	19:57:22	3869685	France	Gardien	Hugo Lloris	125
+2022-12-18	19:57:23	3869685	France	Fin de période	-	125
+2022-12-18	19:57:23	3869685	Argentine	Fin de période	-	125
+
+$ docker compose exec -T namenode bash -c "hdfs fsck /football 2>/dev/null | grep -E 'Status|Total (size|files|blocks)|replication'"
+Status: HEALTHY
+ Total size:	209524634 B
+ Total files:	63
+ Total blocks (validated):	63 (avg. block size 3325787 B)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Total size:	0 B
+ Total files:	0
+
+--- REUSSI (37 s) ---

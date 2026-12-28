@@ -1,0 +1,7 @@
+data/
+__pycache__/
+.pytest_cache/
+_a_supprimer/
+video/audio/
+preuves/a_refaire.txt
+preuves/a_redemarrer.txt

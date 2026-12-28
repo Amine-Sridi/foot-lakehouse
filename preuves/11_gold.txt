@@ -1,0 +1,95 @@
+==============================================================================
+ETAPE 11/18 : gold - Spark + Iceberg (TP2-3)
+Couche Gold : reponse metier et portrait des 32 equipes
+28/12/2026 21:25:55
+==============================================================================
+
+$ docker compose exec -T spark-master bash -c "/opt/spark/bin/spark-submit /opt/projet/03_gold.py"
+=== Equipes qui attaquent le plus (points d attaque par match) ===
++------------+---------+------+----+----+----------------+
+|equipe      |nb_matchs|points|tirs|buts|points_par_match|
++------------+---------+------+----+----+----------------+
+|Allemagne   |3        |1478  |68  |6   |492.7           |
+|Espagne     |4        |1950  |48  |9   |487.5           |
+|Brésil      |5        |2199  |95  |8   |439.8           |
+|Argentine   |7        |2599  |101 |15  |371.3           |
+|Portugal    |5        |1759  |66  |12  |351.8           |
+|Corée du Sud|4        |1387  |48  |5   |346.8           |
+|Danemark    |2        |675   |21  |1   |337.5           |
+|France      |6        |1990  |92  |16  |331.7           |
++------------+---------+------+----+----+----------------+
+only showing top 8 rows
+=== Habitude des 4 equipes du direct ===
++---------+---------+-----------+-------+----------+
+|equipe   |nb_matchs|nb_tranches|moyenne|ecart_type|
++---------+---------+-----------+-------+----------+
+|Tunisie  |2        |44         |10.386 |10.391    |
+|Danemark |2        |44         |15.341 |12.165    |
+|Australie|3        |65         |8.2    |8.793     |
+|France   |6        |144        |13.819 |14.387    |
++---------+---------+-----------+-------+----------+
+=== Bonus : portrait des finalistes ===
+-RECORD 0------------------------
+ equipe              | Argentine 
+ matchs              | 7         
+ victoires           | 4         
+ nuls                | 2         
+ defaites            | 1         
+ buts_pour           | 15        
+ buts_contre         | 8         
+ points_attaque      | 2599      
+ tirs                | 101       
+ tirs_cadres         | 48        
+ passes              | 4615      
+ passes_reussies_pct | 85.4      
+ quand_0             | 9.6       
+ quand_1             | 12.5      
+ quand_2             | 18.7      
+ quand_3             | 14.6      
+ quand_4             | 14.7      
+ quand_5             | 19.8      
+ quand_6             | 10.0      
+ gauche_pct          | 35.2      
+ centre_pct          | 21.8      
+ droite_pct          | 43.0      
+ tirs_arretes_pct    | 29.7      
+ tirs_contre_pct     | 5.0       
+ tirs_penalty_pct    | 5.0       
+ tirs_jeu_pct        | 60.4      
+ points_par_match    | 371.3     
+-RECORD 1------------------------
+ equipe              | France    
+ matchs              | 6         
+ victoires           | 5         
+ nuls                | 1         
+ defaites            | 0         
+ buts_pour           | 16        
+ buts_contre         | 7         
+ points_attaque      | 1990      
+ tirs                | 92        
+ tirs_cadres         | 32        
+ passes              | 3265      
+ passes_reussies_pct | 83.5      
+ quand_0             | 14.7      
+ quand_1             | 9.7       
+ quand_2             | 22.3      
+ quand_3             | 11.5      
+ quand_4             | 18.3      
+ quand_5             | 20.5      
+ quand_6             | 3.1       
+ gauche_pct          | 48.0      
+ centre_pct          | 13.4      
+ droite_pct          | 38.6      
+ tirs_arretes_pct    | 38.0      
+ tirs_contre_pct     | 5.4       
+ tirs_penalty_pct    | 2.2       
+ tirs_jeu_pct        | 54.3      
+ points_par_match    | 331.7     
+=== Controle de l'indice ===
++-------------+-------------------------+
+|buts_observes|equipe_dominante_a_marque|
++-------------+-------------------------+
+|160          |102                      |
++-------------+-------------------------+
+
+--- REUSSI (35 s) ---

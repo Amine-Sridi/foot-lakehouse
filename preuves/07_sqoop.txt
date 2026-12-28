@@ -1,0 +1,206 @@
+==============================================================================
+ETAPE 7/18 : sqoop - Sqoop (TP2)
+PostgreSQL est importe dans HDFS
+28/12/2026 20:54:17
+==============================================================================
+
+$ docker compose exec -T sqoop bash -c "cd /tmp && sqoop import --connect jdbc:postgresql://postgres:5432/football --username postgres --password passw0rd --table equipes -m 1 --fields-terminated-by '\t' --delete-target-dir --target-dir /football/referentiel/equipes"
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2401: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2366: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2461: HADOOP_ORG.APACHE.SQOOP.SQOOP_OPTS: bad substitution
+2026-12-28 19:54:18,343 INFO sqoop.Sqoop: Running Sqoop version: 1.4.7
+Note: /tmp/sqoop-root/compile/3210c2d25554f10ba33742d21ea50cd5/equipes.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2026-12-28 19:54:20,393 INFO mapreduce.ImportJobBase: Beginning import of equipes
+2026-12-28 19:54:20,394 INFO Configuration.deprecation: mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
+2026-12-28 19:54:20,398 INFO Configuration.deprecation: mapred.jar is deprecated. Instead, use mapreduce.job.jar
+2026-12-28 19:54:20,412 INFO Configuration.deprecation: mapred.map.tasks is deprecated. Instead, use mapreduce.job.maps
+2026-12-28 19:54:20,679 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1798487456736_0003
+2026-12-28 19:54:25,001 INFO db.DBInputFormat: Using read commited transaction isolation
+2026-12-28 19:54:26,644 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-28 19:54:26,727 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1798487456736_0003/
+2026-12-28 19:54:26,728 INFO mapreduce.Job: Running job: job_1798487456736_0003
+2026-12-28 19:54:31,786 INFO mapreduce.Job: Job job_1798487456736_0003 running in uber mode : false
+2026-12-28 19:54:31,787 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-28 19:54:35,827 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-28 19:54:35,835 INFO mapreduce.Job: Job job_1798487456736_0003 completed successfully
+2026-12-28 19:54:35,903 INFO mapreduce.Job: Counters: 33
+	File System Counters
+		FILE: Number of bytes read=0
+		FILE: Number of bytes written=236156
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=87
+		HDFS: Number of bytes written=421
+		HDFS: Number of read operations=6
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=1
+		Other local map tasks=1
+		Total time spent by all maps in occupied slots (ms)=3832
+		Total time spent by all reduces in occupied slots (ms)=0
+		Total time spent by all map tasks (ms)=1916
+		Total vcore-milliseconds taken by all map tasks=1916
+		Total megabyte-milliseconds taken by all map tasks=980992
+	Map-Reduce Framework
+		Map input records=32
+		Map output records=32
+		Input split bytes=87
+		Spilled Records=0
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=50
+		CPU time spent (ms)=740
+		Physical memory (bytes) snapshot=241922048
+		Virtual memory (bytes) snapshot=2203095040
+		Total committed heap usage (bytes)=177733632
+		Peak Map Physical memory (bytes)=241922048
+		Peak Map Virtual memory (bytes)=2203095040
+	File Input Format Counters 
+		Bytes Read=0
+	File Output Format Counters 
+		Bytes Written=421
+2026-12-28 19:54:35,909 INFO mapreduce.ImportJobBase: Transferred 421 bytes in 16.8917 seconds (24.9236 bytes/sec)
+2026-12-28 19:54:35,911 INFO mapreduce.ImportJobBase: Retrieved 32 records.
+
+$ docker compose exec -T sqoop bash -c "cd /tmp && sqoop import --connect jdbc:postgresql://postgres:5432/football --username postgres --password passw0rd --table types_action -m 1 --fields-terminated-by '\t' --delete-target-dir --target-dir /football/referentiel/types_action"
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2401: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2366: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2461: HADOOP_ORG.APACHE.SQOOP.SQOOP_OPTS: bad substitution
+2026-12-28 19:54:36,961 INFO sqoop.Sqoop: Running Sqoop version: 1.4.7
+Note: /tmp/sqoop-root/compile/28e4bd6076d5c1cf56cafc1a252d6375/types_action.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2026-12-28 19:54:38,708 INFO mapreduce.ImportJobBase: Beginning import of types_action
+2026-12-28 19:54:38,709 INFO Configuration.deprecation: mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
+2026-12-28 19:54:38,713 INFO Configuration.deprecation: mapred.jar is deprecated. Instead, use mapreduce.job.jar
+2026-12-28 19:54:38,723 INFO Configuration.deprecation: mapred.map.tasks is deprecated. Instead, use mapreduce.job.maps
+2026-12-28 19:54:38,981 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1798487456736_0004
+2026-12-28 19:54:48,022 INFO db.DBInputFormat: Using read commited transaction isolation
+2026-12-28 19:54:49,641 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-28 19:54:49,731 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1798487456736_0004/
+2026-12-28 19:54:49,732 INFO mapreduce.Job: Running job: job_1798487456736_0004
+2026-12-28 19:54:54,270 INFO mapreduce.Job: Job job_1798487456736_0004 running in uber mode : false
+2026-12-28 19:54:54,271 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-28 19:54:57,329 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-28 19:54:57,336 INFO mapreduce.Job: Job job_1798487456736_0004 completed successfully
+2026-12-28 19:54:57,399 INFO mapreduce.Job: Counters: 33
+	File System Counters
+		FILE: Number of bytes read=0
+		FILE: Number of bytes written=236186
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=87
+		HDFS: Number of bytes written=1710
+		HDFS: Number of read operations=6
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=1
+		Other local map tasks=1
+		Total time spent by all maps in occupied slots (ms)=3784
+		Total time spent by all reduces in occupied slots (ms)=0
+		Total time spent by all map tasks (ms)=1892
+		Total vcore-milliseconds taken by all map tasks=1892
+		Total megabyte-milliseconds taken by all map tasks=968704
+	Map-Reduce Framework
+		Map input records=33
+		Map output records=33
+		Input split bytes=87
+		Spilled Records=0
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=53
+		CPU time spent (ms)=770
+		Physical memory (bytes) snapshot=243036160
+		Virtual memory (bytes) snapshot=2207809536
+		Total committed heap usage (bytes)=179306496
+		Peak Map Physical memory (bytes)=243036160
+		Peak Map Virtual memory (bytes)=2207809536
+	File Input Format Counters 
+		Bytes Read=0
+	File Output Format Counters 
+		Bytes Written=1710
+2026-12-28 19:54:57,406 INFO mapreduce.ImportJobBase: Transferred 1.6699 KB in 20.1935 seconds (84.6809 bytes/sec)
+2026-12-28 19:54:57,409 INFO mapreduce.ImportJobBase: Retrieved 33 records.
+
+$ docker compose exec -T sqoop bash -c "cd /tmp && sqoop import --connect jdbc:postgresql://postgres:5432/football --username postgres --password passw0rd --table matchs -m 2 --split-by id_match --fields-terminated-by '\t' --delete-target-dir --target-dir /football/referentiel/matchs"
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2401: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2366: HADOOP_ORG.APACHE.SQOOP.SQOOP_USER: bad substitution
+/opt/hadoop-3.2.1/libexec/hadoop-functions.sh: line 2461: HADOOP_ORG.APACHE.SQOOP.SQOOP_OPTS: bad substitution
+2026-12-28 19:54:58,396 INFO sqoop.Sqoop: Running Sqoop version: 1.4.7
+Note: /tmp/sqoop-root/compile/e2e61cd5d1dcffd07681ccc522a93b27/matchs.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2026-12-28 19:55:00,241 INFO mapreduce.ImportJobBase: Beginning import of matchs
+2026-12-28 19:55:00,242 INFO Configuration.deprecation: mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
+2026-12-28 19:55:00,246 INFO Configuration.deprecation: mapred.jar is deprecated. Instead, use mapreduce.job.jar
+2026-12-28 19:55:00,274 INFO Configuration.deprecation: mapred.map.tasks is deprecated. Instead, use mapreduce.job.maps
+2026-12-28 19:55:00,566 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/root/.staging/job_1798487456736_0005
+2026-12-28 19:55:06,002 INFO db.DBInputFormat: Using read commited transaction isolation
+2026-12-28 19:55:06,004 INFO db.DataDrivenDBInputFormat: BoundingValsQuery: SELECT MIN("id_match"), MAX("id_match") FROM "matchs"
+2026-12-28 19:55:06,010 INFO db.IntegerSplitter: Split size: 6215; Num splits: 2 from: 3857254 to: 3869685
+2026-12-28 19:55:06,436 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-28 19:55:06,567 INFO mapreduce.Job: The url to track the job: http://resourcemanager:8088/proxy/application_1798487456736_0005/
+2026-12-28 19:55:06,568 INFO mapreduce.Job: Running job: job_1798487456736_0005
+2026-12-28 19:55:11,633 INFO mapreduce.Job: Job job_1798487456736_0005 running in uber mode : false
+2026-12-28 19:55:11,634 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-28 19:55:15,671 INFO mapreduce.Job:  map 50% reduce 0%
+2026-12-28 19:55:16,677 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-28 19:55:16,693 INFO mapreduce.Job: Job job_1798487456736_0005 completed successfully
+2026-12-28 19:55:16,749 INFO mapreduce.Job: Counters: 33
+	File System Counters
+		FILE: Number of bytes read=0
+		FILE: Number of bytes written=472494
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=245
+		HDFS: Number of bytes written=5473
+		HDFS: Number of read operations=12
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=4
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=2
+		Other local map tasks=2
+		Total time spent by all maps in occupied slots (ms)=8346
+		Total time spent by all reduces in occupied slots (ms)=0
+		Total time spent by all map tasks (ms)=4173
+		Total vcore-milliseconds taken by all map tasks=4173
+		Total megabyte-milliseconds taken by all map tasks=2136576
+	Map-Reduce Framework
+		Map input records=64
+		Map output records=64
+		Input split bytes=245
+		Spilled Records=0
+		Failed Shuffles=0
+		Merged Map outputs=0
+		GC time elapsed (ms)=82
+		CPU time spent (ms)=1850
+		Physical memory (bytes) snapshot=501399552
+		Virtual memory (bytes) snapshot=4408340480
+		Total committed heap usage (bytes)=360185856
+		Peak Map Physical memory (bytes)=257888256
+		Peak Map Virtual memory (bytes)=2204282880
+	File Input Format Counters 
+		Bytes Read=0
+	File Output Format Counters 
+		Bytes Written=5473
+2026-12-28 19:55:16,756 INFO mapreduce.ImportJobBase: Transferred 5.3447 KB in 16.4704 seconds (332.2925 bytes/sec)
+2026-12-28 19:55:16,759 INFO mapreduce.ImportJobBase: Retrieved 64 records.
+
+$ docker compose exec -T namenode bash -c "hdfs dfs -ls /football/referentiel/matchs; hdfs dfs -cat '/football/referentiel/matchs/part-*' | tail -3; hdfs dfs -cat '/football/referentiel/equipes/part-*' | wc -l"
+Found 3 items
+-rw-r--r--   1 root supergroup          0 2026-12-28 19:55 /football/referentiel/matchs/_SUCCESS
+-rw-r--r--   1 root supergroup       4108 2026-12-28 19:55 /football/referentiel/matchs/part-m-00000
+-rw-r--r--   1 root supergroup       1365 2026-12-28 19:55 /football/referentiel/matchs/part-m-00001
+3869552	2022-12-14 21:00:00.0	Demi-finale	771	788	2	0	Al Bayt Stadium	false
+3869684	2022-12-17 17:00:00.0	Match pour la 3e place	785	788	2	1	Sheikh Khalifa International Stadium	false
+3869685	2022-12-18 17:00:00.0	Finale	779	771	3	3	Lusail Stadium	false
+32
+
+--- REUSSI (64 s) ---

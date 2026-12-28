@@ -1,0 +1,119 @@
+==============================================================================
+ETAPE 2/18 : demarrer - Docker Compose
+Le cluster batch demarre
+28/12/2026 20:38:19
+==============================================================================
+
+$ docker compose build
+ Image foot-sqoop:1.0 Building 
+ Image foot-spark:1.0 Building 
+ Image foot-spark:1.0 Building 
+ Image foot-hive:1.0 Building 
+ Image foot-outils:1.0 Building 
+ Image foot-spark:1.0 Building 
+ Image foot-sqoop:1.0 Built 
+ Image foot-outils:1.0 Built 
+ Image foot-spark:1.0 Built 
+ Image foot-spark:1.0 Built 
+ Image foot-hive:1.0 Built 
+ Image foot-spark:1.0 Built 
+
+$ docker compose up -d namenode datanode resourcemanager nodemanager historyserver postgres sqoop hive-metastore hive-server spark-master spark-worker-1 spark-worker-2 outils
+ Network foot-lakehouse_net Creating 
+ Network foot-lakehouse_net Created 
+ Volume foot-lakehouse_pg_data Creating 
+ Volume foot-lakehouse_pg_data Created 
+ Volume foot-lakehouse_hdfs_datanode Creating 
+ Volume foot-lakehouse_hdfs_datanode Created 
+ Volume foot-lakehouse_hdfs_namenode Creating 
+ Volume foot-lakehouse_hdfs_namenode Created 
+ Container foot-lakehouse-datanode-1 Creating 
+ Container foot-lakehouse-sqoop-1 Creating 
+ Container foot-lakehouse-outils-1 Creating 
+ Container foot-lakehouse-postgres-1 Creating 
+ Container foot-lakehouse-namenode-1 Creating 
+ Container foot-lakehouse-historyserver-1 Creating 
+ Container foot-lakehouse-nodemanager-1 Creating 
+ Container foot-lakehouse-resourcemanager-1 Creating 
+ Container foot-lakehouse-spark-master-1 Creating 
+ Container foot-lakehouse-datanode-1 Created 
+ Container foot-lakehouse-resourcemanager-1 Created 
+ Container foot-lakehouse-nodemanager-1 Created 
+ Container foot-lakehouse-namenode-1 Created 
+ Container foot-lakehouse-sqoop-1 Created 
+ Container foot-lakehouse-outils-1 Created 
+ Container foot-lakehouse-spark-master-1 Created 
+ Container foot-lakehouse-spark-worker-2-1 Creating 
+ Container foot-lakehouse-spark-worker-1-1 Creating 
+ Container foot-lakehouse-historyserver-1 Created 
+ Container foot-lakehouse-postgres-1 Created 
+ Container foot-lakehouse-hive-metastore-1 Creating 
+ Container foot-lakehouse-spark-worker-1-1 Created 
+ Container foot-lakehouse-spark-worker-2-1 Created 
+ Container foot-lakehouse-hive-metastore-1 Created 
+ Container foot-lakehouse-hive-server-1 Creating 
+ Container foot-lakehouse-hive-server-1 Created 
+ Container foot-lakehouse-outils-1 Starting 
+ Container foot-lakehouse-resourcemanager-1 Starting 
+ Container foot-lakehouse-namenode-1 Starting 
+ Container foot-lakehouse-datanode-1 Starting 
+ Container foot-lakehouse-sqoop-1 Starting 
+ Container foot-lakehouse-postgres-1 Starting 
+ Container foot-lakehouse-historyserver-1 Starting 
+ Container foot-lakehouse-spark-master-1 Starting 
+ Container foot-lakehouse-nodemanager-1 Starting 
+ Container foot-lakehouse-resourcemanager-1 Started 
+ Container foot-lakehouse-spark-master-1 Started 
+ Container foot-lakehouse-spark-worker-2-1 Starting 
+ Container foot-lakehouse-spark-worker-1-1 Starting 
+ Container foot-lakehouse-historyserver-1 Started 
+ Container foot-lakehouse-datanode-1 Started 
+ Container foot-lakehouse-sqoop-1 Started 
+ Container foot-lakehouse-outils-1 Started 
+ Container foot-lakehouse-nodemanager-1 Started 
+ Container foot-lakehouse-postgres-1 Started 
+ Container foot-lakehouse-namenode-1 Started 
+ Container foot-lakehouse-postgres-1 Waiting 
+ Container foot-lakehouse-spark-worker-2-1 Started 
+ Container foot-lakehouse-spark-worker-1-1 Started 
+ Container foot-lakehouse-postgres-1 Healthy 
+ Container foot-lakehouse-hive-metastore-1 Starting 
+ Container foot-lakehouse-hive-metastore-1 Started 
+ Container foot-lakehouse-hive-metastore-1 Waiting 
+ Container foot-lakehouse-hive-metastore-1 Healthy 
+ Container foot-lakehouse-hive-server-1 Starting 
+ Container foot-lakehouse-hive-server-1 Started 
+
+$ docker compose ps --format "table {{.Service}}	{{.Image}}	{{.Status}}"
+SERVICE           IMAGE                                                    STATUS
+datanode          bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8          Up 39 seconds (healthy)
+historyserver     bde2020/hadoop-historyserver:2.0.0-hadoop3.2.1-java8     Up 39 seconds (healthy)
+hive-metastore    foot-hive:1.0                                            Up 32 seconds (healthy)
+hive-server       foot-hive:1.0                                            Up 13 seconds (healthy)
+namenode          bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8          Up 39 seconds (healthy)
+nodemanager       bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8       Up 39 seconds (healthy)
+outils            foot-outils:1.0                                          Up 39 seconds
+postgres          postgres:14                                              Up 39 seconds (healthy)
+resourcemanager   bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8   Up 39 seconds (healthy)
+spark-master      foot-spark:1.0                                           Up 39 seconds
+spark-worker-1    foot-spark:1.0                                           Up 38 seconds
+spark-worker-2    foot-spark:1.0                                           Up 38 seconds
+sqoop             foot-sqoop:1.0                                           Up 39 seconds
+
+$ docker compose images
+CONTAINER                          REPOSITORY                       TAG                       PLATFORM            IMAGE ID            SIZE                CREATED
+foot-lakehouse-datanode-1          bde2020/hadoop-datanode          2.0.0-hadoop3.2.1-java8   linux/amd64         ddf6e9ad55af        565MB               6 years ago
+foot-lakehouse-historyserver-1     bde2020/hadoop-historyserver     2.0.0-hadoop3.2.1-java8   linux/amd64         ab2971d5f8c3        565MB               6 years ago
+foot-lakehouse-hive-metastore-1    foot-hive                        1.0                       linux/amd64         5ad201379189        1.15GB              About a minute ago
+foot-lakehouse-hive-server-1       foot-hive                        1.0                       linux/amd64         5ad201379189        1.15GB              About a minute ago
+foot-lakehouse-namenode-1          bde2020/hadoop-namenode          2.0.0-hadoop3.2.1-java8   linux/amd64         51ad9293ec52        565MB               6 years ago
+foot-lakehouse-nodemanager-1       bde2020/hadoop-nodemanager       2.0.0-hadoop3.2.1-java8   linux/amd64         b5515b537a30        565MB               6 years ago
+foot-lakehouse-outils-1            foot-outils                      1.0                       linux/amd64         55cd775cba63        70.3MB              11 minutes ago
+foot-lakehouse-postgres-1          postgres                         14                        linux/amd64         c0e9c0e9bac7        163MB               6 weeks ago
+foot-lakehouse-resourcemanager-1   bde2020/hadoop-resourcemanager   2.0.0-hadoop3.2.1-java8   linux/amd64         91ca2afe8616        565MB               6 years ago
+foot-lakehouse-spark-master-1      foot-spark                       1.0                       linux/amd64         4506975348d2        592MB               7 minutes ago
+foot-lakehouse-spark-worker-1-1    foot-spark                       1.0                       linux/amd64         4506975348d2        592MB               7 minutes ago
+foot-lakehouse-spark-worker-2-1    foot-spark                       1.0                       linux/amd64         4506975348d2        592MB               7 minutes ago
+foot-lakehouse-sqoop-1             foot-sqoop                       1.0                       linux/amd64         e20ed353b96a        602MB               3 minutes ago
+
+--- REUSSI (783 s) ---

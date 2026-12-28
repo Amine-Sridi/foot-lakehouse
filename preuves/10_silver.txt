@@ -1,0 +1,39 @@
+==============================================================================
+ETAPE 10/18 : silver - Spark + Iceberg (TP2-3)
+Couche Silver : qualite et partitionnement cache
+28/12/2026 21:25:19
+==============================================================================
+
+$ docker compose exec -T spark-master bash -c "/opt/spark/bin/spark-submit /opt/projet/02_silver.py"
+=== Bilan qualite de la couche Bronze ===
++------+--------+----------------+-----------+----------------+-----------+------------+
+|total |doublons|sans_identifiant|sans_equipe|chrono_illisible|sans_joueur|hors_terrain|
++------+--------+----------------+-----------+----------------+-----------+------------+
+|227479|0       |0               |0          |0               |1076       |0           |
++------+--------+----------------+-----------+----------------+-----------+------------+
+=== Reconciliation Bronze -> Silver ===
+bronze : 227479 lignes | silver : 227479 lignes
+=== Extrait Silver ===
++-----------------------+--------+-----------------+--------------------------------+------+--------------+
+|              ts_action|  equipe|      type_action|                          joueur|minute|points_attaque|
++-----------------------+--------+-----------------+--------------------------------+------+--------------+
+|2022-11-20 16:01:01.643|   Qatar|Conduite de balle|Abdulaziz Hatem Mohammed Abdu...|     1|             1|
+|2022-11-20 16:01:02.531|   Qatar|            Passe|Abdulaziz Hatem Mohammed Abdu...|     1|             1|
+|2022-11-20 16:07:44.578|Équateur|            Passe|  Enner Remberto Valencia Lastra|     7|             1|
+|2022-11-20 16:08:17.327|Équateur|            Passe|   Angelo Smit Preciado Quiñónez|     8|             1|
+|2022-11-20 16:08:22.019|Équateur|            Passe|Jhegson Sebastián Méndez Cara...|     8|             1|
+|2022-11-20 16:08:23.344|Équateur|Conduite de balle|   Angelo Smit Preciado Quiñónez|     8|             1|
+|2022-11-20 16:08:24.534|Équateur|            Passe|   Angelo Smit Preciado Quiñónez|     8|             1|
+|2022-11-20 16:08:27.605|Équateur|            Passe|      Romario Andrés Ibarra Mina|     8|             1|
++-----------------------+--------+-----------------+--------------------------------+------+--------------+
+only showing top 8 rows
+=== Partitionnement cache : un filtre sur ts_action ne lit que le jour demande ===
++- BatchScan iceberg.silver.actions[ts_action#705, equipe#706, points_attaque#714] iceberg.silver.actions (branch=null) [filters=ts_action IS NOT NULL, ts_action >= 1671321600000000, groupedBy=] RuntimeFilters: []
+fichiers de la table : 45 | fichiers des jours demandes : 1
++----------+--------+
+|partitions|fichiers|
++----------+--------+
+|        45|      45|
++----------+--------+
+
+--- REUSSI (36 s) ---

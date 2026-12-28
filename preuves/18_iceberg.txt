@@ -1,0 +1,53 @@
+==============================================================================
+ETAPE 18/18 : iceberg - Iceberg (TP2-3)
+Time travel, evolution, rollback, compaction
+28/12/2026 21:28:05
+==============================================================================
+
+$ docker compose exec -T spark-master bash -c "/opt/spark/bin/spark-submit /opt/projet/06_demo_iceberg.py"
+=== 1. Snapshots : chaque ecriture cree une version ===
++-----------------------+-------------------+---------+------+
+|made_current_at        |snapshot_id        |operation|lignes|
++-----------------------+-------------------+---------+------+
+|2026-12-28 20:08:24.058|3362177845782195556|append   |227479|
+|2026-12-28 20:18:03.739|8441578418613777801|append   |234637|
+|2026-12-28 20:21:43.038|5445170362848162228|delete   |227479|
+|2026-12-28 20:25:52.898|1444949116367499220|append   |227479|
+|2026-12-28 20:27:40.031|3779419530426908445|append   |234637|
++-----------------------+-------------------+---------+------+
+=== 2. Time travel : relire la table telle qu'elle etait ===
+version 1444949116367499220 (append   ) : 227479 actions, dont 3428 pour la Tunisie
+version 3779419530426908445 (append   ) : 234637 actions, dont 4788 pour la Tunisie
+=== 3. Evolution du schema, sans reecrire les donnees ===
++--------------+---------------+-------+
+|col_name      |data_type      |comment|
++--------------+---------------+-------+
+|id_action     |string         |NULL   |
+|ts_action     |timestamp      |NULL   |
+|equipe        |string         |NULL   |
+|minute        |bigint         |NULL   |
+|points        |int            |NULL   |
+|commentaire   |string         |NULL   |
+|              |               |       |
+|# Partitioning|               |       |
+|Part 0        |days(ts_action)|       |
++--------------+---------------+-------+
+=== 4. Evolution du partitionnement : jour -> mois ===
+fichiers avant : 23 | fichiers inchanges apres les evolutions : 23
++-------+--------+
+|spec_id|fichiers|
++-------+--------+
+|      0|      23|
+|      1|       1|
++-------+--------+
+=== 5. Retour en arriere (rollback) : on annule la derniere ecriture ===
+lignes avant : 234638 | apres le retour en arriere : 234637
+=== 6. Compaction des petits fichiers crees par le temps reel ===
++--------------------------+----------------------+---------------------+-----------------------+
+|rewritten_data_files_count|added_data_files_count|rewritten_bytes_count|failed_data_files_count|
++--------------------------+----------------------+---------------------+-----------------------+
+|23                        |1                     |412419               |0                      |
++--------------------------+----------------------+---------------------+-----------------------+
+fichiers avant : 23 | apres : 1
+
+--- REUSSI (35 s) ---

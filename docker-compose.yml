@@ -1,0 +1,253 @@
+# Plateforme Lakehouse + Lambda temps reel - Coupe du monde 2022
+# Lancement guide : python demo.py tout     (voir README.md)
+name: foot-lakehouse
+
+x-hadoop: &hadoop
+  env_file: ./hadoop.env
+  networks: [net]
+  restart: unless-stopped
+
+x-kafka: &kafka
+  image: apache/kafka:3.8.0
+  networks: [net]
+  restart: unless-stopped
+
+x-kafka-env: &kafka-env
+  CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-1:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+  KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
+
+x-spark: &spark
+  build: ./docker/spark
+  image: foot-spark:1.0
+  networks: [net]
+  restart: unless-stopped
+  volumes:
+    - ./spark:/opt/projet:ro
+    - ./conf/spark:/opt/spark/conf:ro
+    - ./data:/data:ro
+
+services:
+  # ---------------- TP1 : HDFS + YARN ----------------
+  namenode:
+    <<: *hadoop
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    hostname: namenode
+    ports: ["9870:9870"]
+    environment:
+      CLUSTER_NAME: foot
+      LANG: C.UTF-8
+    volumes:
+      - hdfs_namenode:/hadoop/dfs/name
+      - ./data:/data:ro
+      - ./mapreduce:/mapreduce:ro
+
+  datanode:
+    <<: *hadoop
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    hostname: datanode
+    environment:
+      SERVICE_PRECONDITION: "namenode:9870"
+    volumes:
+      - hdfs_datanode:/hadoop/dfs/data
+
+  resourcemanager:
+    <<: *hadoop
+    image: bde2020/hadoop-resourcemanager:2.0.0-hadoop3.2.1-java8
+    hostname: resourcemanager
+    ports: ["8088:8088"]
+    environment:
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870 datanode:9864"
+
+  nodemanager:
+    <<: *hadoop
+    image: bde2020/hadoop-nodemanager:2.0.0-hadoop3.2.1-java8
+    hostname: nodemanager
+    environment:
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870 datanode:9864 resourcemanager:8088"
+      LANG: C.UTF-8
+
+  historyserver:
+    <<: *hadoop
+    image: bde2020/hadoop-historyserver:2.0.0-hadoop3.2.1-java8
+    hostname: historyserver
+    environment:
+      SERVICE_PRECONDITION: "namenode:9000 namenode:9870 datanode:9864 resourcemanager:8088"
+
+  # ---------------- TP2 : PostgreSQL, Sqoop, Hive ----------------
+  # Un seul PostgreSQL pour deux bases (football + metastore de Hive) : economie de memoire.
+  postgres:
+    image: postgres:14
+    networks: [net]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: football
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: passw0rd
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./postgres/00_metastore.sql:/docker-entrypoint-initdb.d/00_metastore.sql:ro
+      - ./postgres:/sql:ro
+      - ./data:/data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U hive -d metastore -c 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  sqoop:
+    <<: *hadoop
+    build: ./docker/sqoop
+    image: foot-sqoop:1.0
+    command: ["sleep", "infinity"]
+
+  hive-metastore:
+    build: ./docker/hive
+    image: foot-hive:1.0
+    hostname: hive-metastore
+    networks: [net]
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+      namenode: {condition: service_started}
+    environment: &hive-env
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      HIVE_CUSTOM_CONF_DIR: /hive_conf
+    volumes:
+      - ./conf/hive:/hive_conf:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/9083"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  hive-server:
+    image: foot-hive:1.0
+    hostname: hive-server
+    networks: [net]
+    restart: unless-stopped
+    depends_on:
+      hive-metastore: {condition: service_healthy}
+    environment:
+      <<: *hive-env
+      SERVICE_NAME: hiveserver2
+      IS_RESUME: "true"
+      # Le fichier de verrou de HiveServer2 est mis en memoire : sinon il survit a un arret
+      # et empeche tout redemarrage du conteneur.
+      HIVESERVER2_PID_DIR: /tmp/pid
+    tmpfs: ["/tmp/pid:mode=1777"]
+    ports: ["10002:10002"]
+    volumes:
+      - ./conf/hive:/hive_conf:ro
+      - ./hive:/hql:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/localhost/10000"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ---------------- TP3 : Spark, Kafka (KRaft) ----------------
+  spark-master:
+    <<: *spark
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports: ["8079:8080", "4040:4040"]
+
+  spark-worker-1:
+    <<: *spark
+    hostname: spark-worker-1
+    depends_on: [spark-master]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--cores", "2", "--memory", "1200m", "spark://spark-master:7077"]
+
+  spark-worker-2:
+    <<: *spark
+    hostname: spark-worker-2
+    depends_on: [spark-master]
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--cores", "2", "--memory", "1200m", "spark://spark-master:7077"]
+
+  kafka-1:
+    <<: *kafka
+    hostname: kafka-1
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:9092
+
+  kafka-2:
+    <<: *kafka
+    hostname: kafka-2
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:9092
+
+  kafka-3:
+    <<: *kafka
+    hostname: kafka-3
+    environment:
+      <<: *kafka-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:9092
+
+  outils:        # telechargement, producteur et consommateur Python
+    build: ./docker/outils
+    image: foot-outils:1.0
+    networks: [net]
+    restart: unless-stopped
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./data:/data
+      - ./scripts:/scripts:ro
+      - ./kafka:/kafka:ro
+
+  # ---------------- TP4 : couche de service ----------------
+  cassandra:
+    image: cassandra:5.0
+    hostname: cassandra
+    networks: [net]
+    restart: unless-stopped
+    environment:
+      CASSANDRA_CLUSTER_NAME: FootCluster
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+      - ./cassandra:/cql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local'"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  dashboard:
+    image: foot-outils:1.0
+    networks: [net]
+    restart: unless-stopped
+    depends_on:
+      cassandra: {condition: service_healthy}
+    working_dir: /app
+    command: ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "3000"]
+    ports: ["3000:3000"]
+    volumes:
+      - ./dashboard:/app:ro
+
+networks:
+  net:
+
+volumes:
+  hdfs_namenode:
+  hdfs_datanode:
+  pg_data:
+  cassandra_data:

@@ -1,0 +1,13 @@
+digraph { rankdir=LR; nodesep=.35; ranksep=.4
+node[shape=box style="rounded,filled" fillcolor=white color="#7b8794" fontname="DejaVu Sans" fontsize=18 margin=".16,.11"]
+edge[color="#52606d" fontname="DejaVu Sans" fontsize=15]
+p[label="Producteur\nclé = id_match\n+ 2 % de doublons\n+ 1 % de retards" fillcolor="#eef1f5"]
+k[label="Topic actions-foot\n3 partitions × 3 copies\nmin.insync.replicas = 2" fillcolor="#fde3d5"]
+r1[label="Requête 1\nsupprime les doublons\ntranches de 5 minutes\ncompare à l'habitude" fillcolor="#fde3d5"]
+r2[label="Requête 2\nderniers tirs\ndélai de traitement" fillcolor="#fde3d5"]
+r3[label="Requête 3\narchive chaque message" fillcolor="#fde3d5"]
+c[label="Cassandra\ntranches, alertes, tirs" fillcolor="#d6f2e7"]
+i[label="Iceberg Bronze\nactions_flux" fillcolor="#dcebfd"]
+d[label="Tableau de bord" fillcolor="#d6f2e7"]
+m[label="Réconciliation (MERGE)\ndirect = batch ?" fillcolor="#dcebfd"]
+p->k; k->r1; k->r2; k->r3; r1->c; r2->c; r3->i; c->d; i->m; c->m }

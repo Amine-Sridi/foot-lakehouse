@@ -1,0 +1,92 @@
+{
+ "verifier": {
+  "statut": "REUSSI",
+  "duree": 1,
+  "fichier": "01_verifier.txt"
+ },
+ "demarrer": {
+  "statut": "REUSSI",
+  "duree": 783,
+  "fichier": "02_demarrer.txt"
+ },
+ "donnees": {
+  "statut": "REUSSI",
+  "duree": 96,
+  "fichier": "03_donnees.txt"
+ },
+ "hdfs": {
+  "statut": "REUSSI",
+  "duree": 37,
+  "fichier": "04_hdfs.txt"
+ },
+ "mapreduce": {
+  "statut": "REUSSI",
+  "duree": 41,
+  "fichier": "05_mapreduce.txt"
+ },
+ "postgres": {
+  "statut": "REUSSI",
+  "duree": 0,
+  "fichier": "06_postgres.txt"
+ },
+ "sqoop": {
+  "statut": "REUSSI",
+  "duree": 64,
+  "fichier": "07_sqoop.txt"
+ },
+ "hive": {
+  "statut": "REUSSI",
+  "duree": 43,
+  "fichier": "08_hive.txt"
+ },
+ "bronze": {
+  "statut": "REUSSI",
+  "duree": 30,
+  "fichier": "09_bronze.txt"
+ },
+ "silver": {
+  "statut": "REUSSI",
+  "duree": 36,
+  "fichier": "10_silver.txt"
+ },
+ "gold": {
+  "statut": "REUSSI",
+  "duree": 35,
+  "fichier": "11_gold.txt"
+ },
+ "deux_moteurs": {
+  "statut": "REUSSI",
+  "duree": 41,
+  "fichier": "12_deux_moteurs.txt"
+ },
+ "kafka": {
+  "statut": "REUSSI",
+  "duree": 212,
+  "fichier": "13_kafka.txt"
+ },
+ "cassandra": {
+  "statut": "REUSSI",
+  "duree": 23,
+  "fichier": "14_cassandra.txt"
+ },
+ "direct": {
+  "statut": "REUSSI",
+  "duree": 244,
+  "fichier": "15_direct.txt"
+ },
+ "groupes": {
+  "statut": "REUSSI",
+  "duree": 29,
+  "fichier": "16_groupes.txt"
+ },
+ "reconciliation": {
+  "statut": "REUSSI",
+  "duree": 47,
+  "fichier": "17_reconciliation.txt"
+ },
+ "iceberg": {
+  "statut": "REUSSI",
+  "duree": 35,
+  "fichier": "18_iceberg.txt"
+ }
+}

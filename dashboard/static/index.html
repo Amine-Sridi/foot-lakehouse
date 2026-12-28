@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qui attaque en ce moment ?</title>
+<style>
+:root{--a:#257de0;--b:#f47230;--encre:#191919;--gris:#666;--trait:#e2e2e2;--alerte:#dc3c3d}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--encre);background:#f5f6f8}
+main{max-width:1280px;margin:auto;padding:22px}
+h1{font-size:28px;margin:0 0 4px}.sous{color:var(--gris);margin:0 0 18px;max-width:900px}
+#matchs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:20px}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:12px;padding:20px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:23px;font-weight:650}
+.score>:last-child{text-align:right}.score b{font-size:36px;font-variant-numeric:tabular-nums;padding:0 14px}
+.minute{text-align:center;color:var(--gris);margin:-2px 0 14px}
+.puce{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 7px 0 0;background:var(--c)}
+h2{font-size:16px;margin:18px 0 6px}
+.barre{display:flex;gap:2px;height:26px}.barre i{transition:width .6s;background:var(--c);min-width:3px}
+.barre i:first-child{border-radius:4px 0 0 4px}.barre i:last-child{border-radius:0 4px 4px 0}
+.parts{display:flex;justify-content:space-between;margin-top:4px}
+svg{width:100%;display:block}svg text{font-size:12px;fill:var(--gris)}
+.al{border:1px solid var(--alerte);border-radius:8px;padding:8px 12px;margin:6px 0}
+ul{list-style:none;margin:0;padding:0}li{padding:5px 0;border-top:1px solid var(--trait)}li:first-child{border:0}
+li time{display:inline-block;width:52px;color:var(--gris)}.vide{color:var(--gris)}
+footer{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;color:var(--gris);font-size:15px}
+footer b{color:var(--encre)}
+</style></head><body><main>
+<p style="margin:0 0 10px"><a href="/equipes">Voir les 32 équipes de la Coupe du monde →</a></p><h1>Qui attaque en ce moment, et est-ce inhabituel ?</h1>
+<p class="sous">Deux matchs joués en même temps le 30 novembre 2022, rejoués en direct. Plus une équipe a de points d’attaque, plus elle menace le but adverse.</p>
+<div id="matchs"><p class="vide">En attente des premières données…</p></div>
+<footer>
+<div><b>Points d’attaque.</b> Ballon joué près du but adverse : 1 point. Tir vers le but : 5 points. But : 10 points.</div>
+<div><b>Habitude.</b> Moyenne de l’équipe par tranche de 5 minutes dans ses autres matchs, calculée par le traitement batch.</div>
+<div><b>Pipeline.</b> <span id="pipe">Aucun message reçu</span></div>
+</footer></main>
+<script>
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nb=x=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:1});
+function graphe(eq,min,max,coul){
+  const L=600,H=104,g=34,b=20,n=Math.max(min.length,24),w=(L-g)/n,y=v=>H-b-(H-b-8)*v/max;
+  let s=`<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Points d’attaque de ${e(eq.nom)} par tranche de 5 minutes">`;
+  for(const v of [0,max/2,max])s+=`<line x1="${g}" x2="${L}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e2e2"/><text x="${g-6}" y="${y(v)+4}" text-anchor="end">${nb(v)}</text>`;
+  eq.tranches.forEach((v,i)=>{const h=H-b-y(v),r=Math.min(3,h);if(v)s+=`<path d="M${g+i*w+1},${H-b}v${-(h-r)}q0,${-r} ${r},${-r}h${w-2-2*r}q${r},0 ${r},${r}v${h-r}z" fill="${coul}"/>`;
+    s+=`<rect x="${g+i*w}" y="0" width="${w}" height="${H-b}" fill="transparent"><title>${e(eq.nom)}, vers la minute ${min[i]} : ${v} points</title></rect>`;
+    if(i%4==0)s+=`<text x="${g+i*w+w/2}" y="${H-4}" text-anchor="middle">${min[i]}′</text>`});
+  if(eq.habitude!=null)s+=`<line x1="${g}" x2="${L}" y1="${y(eq.habitude)}" y2="${y(eq.habitude)}" stroke="#191919" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  return s+'</svg>'}
+function carte(m){
+  const [a,b]=m.equipes,C=['var(--a)','var(--b)'],max=Math.max(20,Math.ceil(Math.max(...a.tranches,...b.tranches)/20)*20);
+  const coul=n=>n==a.nom?C[0]:C[1];
+  return `<section class="carte"><div class="score"><span><i class="puce" style="--c:${C[0]}"></i>${e(a.nom)}</span><b>${a.buts} – ${b.buts}</b><span><i class="puce" style="--c:${C[1]}"></i>${e(b.nom)}</span></div>
+  <div class="minute">${m.minute}<sup>e</sup> minute</div>
+  <h2>En ce moment : part de l’attaque</h2><div class="barre"><i style="--c:${C[0]};width:${m.part}%"></i><i style="--c:${C[1]};width:${100-m.part}%"></i></div>
+  <div class="parts"><span>${e(a.nom)} ${m.part} %</span><span>${e(b.nom)} ${100-m.part} %</span></div>
+  ${[a,b].map((q,i)=>`<h2><i class="puce" style="--c:${C[i]}"></i>${e(q.nom)} : points par tranche de 5 minutes</h2>${graphe(q,m.minutes,max,C[i])}`).join('')}
+  <div class="vide" style="font-size:14px">Trait pointillé : habitude de l’équipe</div>
+  <h2>Alertes</h2>${m.alertes.length?m.alertes.map(x=>`<div class="al"><b>⚠ ${e(x.equipe)}, ${x.minute}<sup>e</sup> minute</b> : attaque ${nb(x.points/x.moyenne)} fois plus que d’habitude (${x.points} points au lieu de ${nb(x.moyenne)})</div>`).join(''):'<div class="vide">Rien d’inhabituel pour le moment</div>'}
+  <h2>Derniers tirs</h2>${m.fil.length?'<ul>'+m.fil.map(f=>`<li><time>${f.minute}′</time><i class="puce" style="--c:${coul(f.equipe)}"></i>${e(f.equipe)}, ${e(f.joueur)}${f.est_but?' : <b>BUT</b>':''}</li>`).join('')+'</ul>':'<div class="vide">Aucun tir pour le moment</div>'}</section>`}
+function afficher(d){
+  if(d.matchs.length)document.getElementById('matchs').innerHTML=d.matchs.map(carte).join('');
+  if(d.messages)document.getElementById('pipe').textContent=`${nb(d.messages)} messages traités. Dernier délai entre l’envoi et le traitement : ${nb(d.latence)} s.`}
+function brancher(){const w=new WebSocket(`ws://${location.host}/ws`);w.onmessage=m=>afficher(JSON.parse(m.data));w.onclose=()=>setTimeout(brancher,2000)}
+brancher();
+</script></body></html>

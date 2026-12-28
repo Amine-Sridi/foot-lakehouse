@@ -1,0 +1,16 @@
+digraph { rankdir=LR; nodesep=.28; ranksep=.55; fontname="DejaVu Sans"; compound=true
+node[shape=box style="rounded,filled" fillcolor=white color="#7b8794" fontname="DejaVu Sans" fontsize=13 margin=".16,.10"]
+edge[color="#52606d" fontname="DejaVu Sans" fontsize=11 arrowsize=.8]
+src[label="Données brutes\n64 matchs, 200 Mo" fillcolor="#eef1f5"]
+pg[label="PostgreSQL\néquipes, matchs" fillcolor="#eef1f5"]
+subgraph cluster_b{label="COUCHE BATCH : l'historique (62 matchs)" style="rounded,filled" color="#cfe0f5" fillcolor="#f1f7fe" fontsize=14
+hdfs[label="HDFS\nstockage"] mr[label="MapReduce / YARN\n2 comptages"] sb[label="Spark\nbatch"]
+lake[label="Lakehouse Iceberg\nBronze → Silver → Gold" fillcolor="#dcebfd"] hive[label="Hive\nrequêtes SQL"]}
+subgraph cluster_s{label="COUCHE TEMPS RÉEL : les 2 matchs en direct" style="rounded,filled" color="#f6d5c3" fillcolor="#fff6f1" fontsize=14
+prod[label="Producteur Python\nrejoue les matchs"] k[label="Kafka KRaft\n3 nœuds, 3 copies"] ss[label="Spark Structured\nStreaming" fillcolor="#fde3d5"]}
+subgraph cluster_v{label="COUCHE DE SERVICE" style="rounded,filled" color="#c9e7dc" fillcolor="#f1fbf7" fontsize=14
+c[label="Cassandra\ndirect + habitude" fillcolor="#d6f2e7"] d[label="Tableau de bord\nWebSocket"]}
+src->hdfs; pg->hdfs[label="Sqoop"]; hdfs->mr; hdfs->sb->lake; lake->hive
+src->prod->k->ss->c[weight=3]; c->d
+lake->c[label="résultats du batch"]; lake->ss[label="habitude\nde l'équipe" style=dashed]; ss->lake[label="archive" style=dashed constraint=false]
+}

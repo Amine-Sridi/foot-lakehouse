@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Rapport Big Data</title><style>
+@page{size:A4;margin:20mm 18mm;@bottom-right{content:counter(page);font:10pt sans-serif;color:#666}}
+@page large{size:A4 landscape;margin:16mm}@page:first{@bottom-right{content:""}}
+body{font:11pt/1.5 "Segoe UI","DejaVu Sans",Arial,sans-serif;color:#1c1f23;margin:0}
+h1{font-size:20pt;margin:0 0 10px;break-before:page;color:#17406d}h2{font-size:14pt;margin:20px 0 6px;color:#17406d}h3{font-size:11.5pt;margin:14px 0 4px}
+h1,h2,h3{break-after:avoid}p{margin:0 0 9px}table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:10pt}
+th,td{border:1px solid #cfd6dd;padding:5px 8px;text-align:left;vertical-align:top}th{background:#eef3f8}tr{break-inside:avoid}
+pre{background:#f5f6f8;border:1px solid #dde1e6;padding:8px;font:8pt/1.35 Consolas,"DejaVu Sans Mono",monospace;white-space:pre;overflow:hidden}
+code{font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:.92em}.bloc,figure{break-inside:avoid}figure{margin:12px 0}figcaption{color:#555;font-size:9.5pt;margin-top:4px}
+svg,img{width:100%;height:auto}.large{page:large}.note{border:1px solid #c9a227;background:#fffaf0;padding:8px 12px}
+.garde{height:240mm;display:flex;flex-direction:column;justify-content:center}.garde h1{break-before:auto;font-size:27pt;line-height:1.2}.garde p{font-size:13pt}
+</style></head><body>
+<section class="garde"><p>École Nationale d'Ingénieurs de Tunis (ENIT)<br>Module Big Data, 2026-2027</p>
+<h1>Plateforme Lakehouse et Lambda temps réel</h1><p style="font-size:16pt">Qui attaque en ce moment, et est-ce inhabituel ?<br>Application aux matchs de la Coupe du monde 2022</p>
+<p style="margin-top:50px"><b>Réalisé par</b><br>Mohamed Aziz Ncir<br>Ahmed Ben Chaaben<br>Amine Sridi</p><p><b>Encadrante</b><br>Mariem Zaouali</p></section>
+
+<h1>1. Le projet en une page</h1>
+<p>Pendant un match de football, chaque geste d'un joueur est enregistré : qui, quand, où et quoi. Un match produit environ 3 700 lignes. C'est un flux de données, comme les commandes du TP2 ou les mesures de capteurs du TP4.</p>
+<p><b>Problématique.</b> Pendant un match, quelle équipe attaque le plus en ce moment, et est-ce inhabituel par rapport à son habitude ?</p>
+<p>La question a deux moitiés, et chacune a besoin d'une couche différente :</p>
+<ul><li>« en ce moment » demande un traitement <b>temps réel</b> ;</li><li>« par rapport à son habitude » demande un traitement <b>batch</b> de l'historique.</li></ul>
+<p>C'est pour cela que l'architecture Lambda convient à ce projet.</p>
+<h2>Comprendre sans connaître le football</h2>
+<table><tr><th>Dans les TPs</th><th>Dans ce projet</th></tr><tr><td>Une commande</td><td>Une action : passe, tir, etc.</td></tr><tr><td>Un restaurant (clé Kafka)</td><td>Un match (clé Kafka)</td></tr><tr><td>Le chiffre d'affaires par ville</td><td>Les points d'attaque par équipe</td></tr><tr><td>La moyenne calculée par le batch</td><td>L'habitude de l'équipe</td></tr></table>
+<p><b>Points d'attaque.</b> Un ballon joué près du but adverse vaut 1 point, un tir vers le but 5 points, un but 10 points. Plus le total est haut, plus l'équipe menace l'adversaire.</p>
+<h2>Le scénario de démonstration</h2>
+<p>Le 30 novembre 2022, Tunisie-France et Australie-Danemark se jouent en même temps. À la 58<sup>e</sup> minute, la Tunisie marque et devient qualifiée. Moins de trois minutes plus tard, l'Australie marque dans l'autre match, et la Tunisie est éliminée alors qu'elle gagne. Il faut suivre les deux flux à la fois pour le comprendre.</p>
+
+<section class="large"><h1>2. Architecture</h1><figure>{{svg:1-architecture}}<figcaption>Figure 1. Architecture Lambda. En bas le passé, en haut le présent, à droite leur réunion.</figcaption></figure>
+<p>Le batch calcule l'habitude des équipes sur 62 matchs. Le temps réel traite les 2 autres. Cassandra réunit les deux résultats pour le tableau de bord. Le direct est aussi archivé dans le lakehouse, ce qui permet au batch de vérifier ensuite les chiffres affichés.</p><figure>{{svg:4-deroule}}<figcaption>Figure 2. Déroulé des 18 étapes de la démonstration.</figcaption></figure></section>
+
+<h1>3. Choix techniques</h1>
+<table><tr><th>Technologie</th><th>Rôle dans le projet</th><th>Pourquoi ce choix</th></tr>
+<tr><td>HDFS</td><td>Stocke les fichiers bruts et les tables</td><td>Stockage commun à MapReduce, Hive et Spark</td></tr>
+<tr><td>MapReduce, YARN</td><td>Deux comptages sur les actions</td><td>Traitement simple, en une passe, sur un gros fichier texte</td></tr>
+<tr><td>PostgreSQL</td><td>Équipes, matchs, types d'action ; catalogue Hive</td><td>Données relationnelles, petites et bien structurées</td></tr>
+<tr><td>Sqoop</td><td>Copie PostgreSQL vers HDFS</td><td>Import parallèle, sans code à écrire</td></tr>
+<tr><td>Hive 4</td><td>Requêtes SQL sur les fichiers et sur le lakehouse</td><td>Lit les mêmes tables que Spark, sans copie</td></tr>
+<tr><td>Iceberg</td><td>Tables Bronze, Silver, Gold</td><td>Écritures sûres, versions, MERGE, évolution sans réécriture</td></tr>
+<tr><td>Spark 3.5</td><td>Batch et streaming</td><td>Un même code de calcul pour les deux couches</td></tr>
+<tr><td>Kafka (KRaft)</td><td>Transporte et conserve le flux</td><td>Copies sur 3 nœuds, relecture possible, sans ZooKeeper</td></tr>
+<tr><td>Cassandra</td><td>Sert le tableau de bord</td><td>Lecture directe d'un match par sa clé</td></tr>
+<tr><td>FastAPI, WebSocket</td><td>Tableau de bord</td><td>L'écran reçoit les nouveautés sans recharger la page</td></tr></table>
+<p><b>Adaptation au matériel.</b> Tout tourne sur un ordinateur portable. YARN, Hive et Sqoop sont arrêtés avant la phase temps réel pour libérer la mémoire, et un seul serveur PostgreSQL héberge les deux bases.</p>
+
+
+<h1>4. Données</h1>
+<p>Source : StatsBomb Open Data, données réelles mises à disposition pour la recherche. Nous utilisons uniquement les 64 matchs de la Coupe du monde 2022.</p>
+<table><tr><th>Élément</th><th>Valeur</th></tr><tr><td>Volume brut</td><td>199,6 Mo de JSON (minimum demandé : 100 Mo)</td></tr><tr><td>Couche batch</td><td>62 matchs, 227 479 actions</td></tr><tr><td>Couche temps réel</td><td>2 matchs, 7 158 actions</td></tr><tr><td>Référentiel</td><td>32 équipes, 64 matchs, 33 types d'action</td></tr></table>
+<h2>Couches Bronze, Silver et Gold</h2><figure>{{svg:2-medaillon}}<figcaption>Figure 3. Le parcours des données dans le lakehouse.</figcaption></figure>
+<h2>Contrôles de qualité</h2>
+<table><tr><th>Contrôle sur Bronze</th><th>Résultat</th><th>Décision</th></tr><tr><td>Identifiants en double</td><td>0</td><td>La règle de suppression reste active pour le flux</td></tr><tr><td>Équipe manquante</td><td>0</td><td>La ligne serait rejetée</td></tr><tr><td>Heure illisible</td><td>0</td><td>La ligne serait rejetée</td></tr><tr><td>Joueur manquant</td><td>1 076</td><td>Conservées : un coup d'envoi n'a pas de joueur</td></tr></table>
+<p><b>Correction principale.</b> Le chronomètre source repart à zéro à chaque période. Silver reconstruit une vraie date et heure en ajoutant la durée des périodes précédentes et la pause (15 minutes à la mi-temps, valeur théorique).</p>
+<p><b>Vérification.</b> Les buts calculés sont égaux au score officiel pour les 64 matchs.</p>
+
+<h1>5. Traitement temps réel</h1><figure>{{svg:3-direct}}<figcaption>Figure 4. Un même flux Kafka alimente trois requêtes indépendantes.</figcaption></figure>
+<p>Le producteur rejoue les matchs 60 fois plus vite. Il ajoute volontairement 2 % de messages en double et 1 % de messages en retard, car ces défauts sont courants dans un vrai flux.</p>
+<ul><li><b>Ordre.</b> La clé <code>id_match</code> garde les actions d'un match dans la même partition.</li><li><b>Retards.</b> Un message est accepté jusqu'à 2 minutes de retard (<i>watermark</i>).</li><li><b>Doublons.</b> Un identifiant déjà vu est ignoré.</li><li><b>Reprise.</b> Spark garde sa position dans un <i>checkpoint</i> sur HDFS.</li><li><b>Alerte.</b> Elle se déclenche à partir de 2 écarts-types au-dessus de la moyenne de l'équipe.</li></ul>
+<h2>Fermer la boucle</h2>
+<p>Après le direct, une opération MERGE ajoute l'archive à Silver, puis Gold est recalculé. Le programme compare ensuite chaque tranche affichée en direct avec la valeur recalculée. Un écart signalerait une perte, un doublon ou deux règles de calcul différentes.</p>
+
+<h1>6. Résultats</h1>
+<p>Les chiffres de cette section ont été obtenus sur le cluster Docker le 28 décembre 2026, avec les données réelles.</p>
+<table><tr><th>Mesure</th><th>Résultat</th></tr><tr><td>Messages envoyés dans Kafka</td><td>7 307, dont 149 doublons simulés</td></tr><tr><td>Actions distinctes archivées</td><td>7 158 sur 7 158 : aucune perte</td></tr><tr><td>Direct comparé au batch</td><td>86 tranches comparées, 0 différence</td></tr><tr><td>Délai entre l'envoi et le traitement</td><td>2,0 s en moyenne, 3,8 s au maximum</td></tr><tr><td>Mêmes données en texte, Parquet, ORC</td><td>15,3 Mo, 1,4 Mo, 0,6 Mo</td></tr><tr><td>Partitionnement caché : fichiers lus pour un seul jour</td><td>1 sur 45</td></tr><tr><td>Compaction des fichiers du direct</td><td>23 fichiers réduits à 1</td></tr></table>
+<h2>L'habitude des quatre équipes du direct</h2>
+<table><tr><th>Équipe</th><th>Matchs dans l'historique</th><th>Points moyens par tranche de 5 min</th><th>Écart-type</th></tr><tr><td>Danemark</td><td>2</td><td>15,3</td><td>12,2</td></tr><tr><td>France</td><td>6</td><td>13,8</td><td>14,4</td></tr><tr><td>Tunisie</td><td>2</td><td>10,4</td><td>10,4</td></tr><tr><td>Australie</td><td>3</td><td>8,2</td><td>8,8</td></tr></table>
+<h2>Les alertes du direct</h2>
+<table><tr><th>Minute</th><th>Équipe</th><th>Points</th><th>Habitude</th><th>Lecture</th></tr><tr><td>24</td><td>Danemark</td><td>43</td><td>15,3</td><td>2,8 fois plus que d'habitude</td></tr><tr><td>77</td><td>Australie</td><td>33</td><td>8,2</td><td>4,0 fois plus</td></tr><tr><td>82</td><td>France</td><td>45</td><td>13,8</td><td>3,3 fois plus</td></tr><tr><td>92</td><td>France</td><td>61</td><td>13,8</td><td>4,4 fois plus</td></tr><tr><td>97</td><td>France</td><td>62</td><td>13,8</td><td>4,5 fois plus</td></tr></table>
+<p>La France, menée au score, attaque de plus en plus en fin de match. Le système le signale automatiquement.</p>
+<h2>L'indicateur a-t-il un sens ?</h2>
+<p>Nous avons regardé, pour chaque but, quelle équipe attaquait le plus avant (de 5 minutes à 30 secondes avant le but). Sur 160 buts, l'équipe qui attaquait le plus a marqué <b>102 fois, soit 64 %</b>. Un choix au hasard donnerait environ 50 %. L'indicateur est donc utile, sans être une prédiction.</p>
+<h2>Bonus : le portrait des 32 équipes</h2>
+<p>Une table Gold résume chaque équipe : résultats, tirs, passes, moments où elle attaque, côté du terrain et origine de ses tirs. Une page du tableau de bord compare deux équipes, avec leurs drapeaux. Ces chiffres couvrent les 62 matchs de l'historique, puis les 64 après la réconciliation. Les matchs décidés aux tirs au but comptent comme des nuls.</p>
+<table><tr><th>Équipe (64 matchs)</th><th>V, N, D</th><th>Buts</th><th>Tirs par match</th><th>Côté préféré</th><th>Moment fort</th></tr><tr><td>Argentine</td><td>4, 2, 1</td><td>15 à 8</td><td>14,4</td><td>Droite (43 %)</td><td>76-90 min (20 %)</td></tr><tr><td>France</td><td>5, 1, 1</td><td>16 à 8</td><td>14,6</td><td>Gauche (48 %)</td><td>76-90 min (27 %)</td></tr><tr><td>Tunisie</td><td>1, 1, 1</td><td>1 à 1</td><td>10,7</td><td>Gauche (44 %)</td><td>46-60 min (22 %)</td></tr></table><h2>Limites</h2>
+<ul><li>L'indicateur ne désigne pas le vainqueur. Une équipe menée attaque souvent davantage.</li><li>L'habitude de la Tunisie et du Danemark repose sur 2 matchs seulement.</li><li>Le barème de points est un choix simple de l'équipe, pas une mesure officielle.</li><li>Le direct est un rejeu accéléré de données réelles.</li><li>Tout tourne sur une seule machine : les pannes simulées ne remplacent pas un vrai cluster.</li></ul>
+
+<h1>7. Difficultés rencontrées</h1>
+<table><tr><th>Problème</th><th>Cause</th><th>Solution</th></tr>
+<tr><td>Hive refuse de créer une table</td><td>Hive 4 interdit une table externe dans le dossier des tables gérées</td><td>Deux dossiers distincts sur HDFS</td></tr>
+<tr><td>Spark ne peut pas utiliser le catalogue de Hive : <code>Invalid method name: 'get_table'</code></td><td>Le catalogue de Hive 4.0.1 ne propose plus une méthode que Spark 3.5 appelle</td><td>Catalogue Iceberg rangé sur HDFS ; Hive lit les tables par leur emplacement. C'est un écart avec le TP3</td></tr>
+<tr><td>Hive répond 0 à <code>COUNT(*)</code></td><td>Il utilise ses statistiques, vides pour une table écrite par Spark</td><td>Option désactivée pour ces tables</td></tr></table>
+<h1>8. Preuves de fonctionnement</h1><p>Extraits des sorties réelles du cluster. Les sorties complètes sont dans le dossier <code>preuves/</code>.</p>{{preuves}}
+
+<h1>9. Couverture du cahier des charges</h1>
+<table><tr><th>Exigence</th><th>Réalisation</th><th>Étape</th></tr><tr><td>100 Mo de données brutes</td><td>199,6 Mo</td><td>3</td></tr><tr><td>Docker Compose</td><td>18 services, versions fixées</td><td>2</td></tr><tr><td>Hadoop, MapReduce, YARN (TP1)</td><td>2 programmes Java</td><td>4, 5</td></tr><tr><td>Hive, Sqoop (TP2)</td><td>3 imports, formats, partitions, buckets, CBO, PPD</td><td>6 à 8</td></tr><tr><td>Iceberg et Médaillon (TP2, TP3)</td><td>Bronze, Silver, Gold, time travel, évolutions</td><td>9 à 12, 18</td></tr><tr><td>Contrôles de qualité</td><td>Bilan Bronze, réconciliation</td><td>10, 17</td></tr><tr><td>Kafka KRaft (TP3)</td><td>3 nœuds, panne simulée, groupes</td><td>13, 16</td></tr><tr><td>Structured Streaming (TP3)</td><td>3 requêtes, vers Cassandra et Iceberg</td><td>15</td></tr><tr><td>Cassandra, tableau de bord (TP4)</td><td>7 tables, WebSocket</td><td>14, 15</td></tr><tr><td>Bonus : anomalies, portrait des équipes</td><td>Alerte à 2 écarts-types, 32 équipes</td><td>11, 15</td></tr></table>
+<p><b>Écart avec le TP4.</b> Le tableau de bord est en Python et non en Java avec Spring Boot. Le principe est le même : lire Cassandra et envoyer les nouveautés par WebSocket.</p>
+<p><b>Non réalisé.</b> Airflow, Prometheus, Grafana et le machine learning, qui sont facultatifs.</p>
+<h2>Conclusion</h2><p>Le projet relie les briques des quatre TPs autour d'une seule question. Le batch donne le contexte, le temps réel donne l'instant, et la réconciliation vérifie que les deux disent la même chose. La suite naturelle serait d'ajouter d'autres compétitions pour rendre l'habitude des équipes plus fiable.</p>
+<h2>Sources</h2><p>StatsBomb Open Data (github.com/statsbomb/open-data). Énoncés des TP1 à TP4, Mariem Zaouali.</p>
+</body></html>

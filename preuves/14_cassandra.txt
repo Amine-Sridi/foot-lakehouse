@@ -1,0 +1,30 @@
+==============================================================================
+ETAPE 14/18 : cassandra - Cassandra (TP4)
+Tables orientees requetes
+28/12/2026 21:13:16
+==============================================================================
+
+$ docker compose exec -T cassandra bash -c "cqlsh -f /cql/schema.cql && cqlsh -e 'DESCRIBE TABLES' -k football && cqlsh -e 'DESCRIBE TABLE football.tranches_direct' | head -20"
+alertes           fil_actions    mesures_flux  tranches_direct
+classement_batch  matchs_direct  stats_equipe
+CREATE TABLE football.tranches_direct (
+    id_match int,
+    debut_tranche timestamp,
+    equipe text,
+    buts bigint,
+    ecart double,
+    ecart_type double,
+    maj timestamp,
+    minute int,
+    moyenne double,
+    nb_actions bigint,
+    points bigint,
+    tirs bigint,
+    PRIMARY KEY (id_match, debut_tranche, equipe)
+) WITH CLUSTERING ORDER BY (debut_tranche ASC, equipe ASC)
+    AND additional_write_policy = '99p'
+    AND allow_auto_snapshot = true
+    AND bloom_filter_fp_chance = 0.01
+    AND caching = {'keys': 'ALL', 'rows_per_partition': 'NONE'}
+
+--- REUSSI (23 s) ---

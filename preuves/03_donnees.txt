@@ -1,0 +1,18 @@
+==============================================================================
+ETAPE 3/18 : donnees - Python
+Les donnees brutes depassent 100 Mo
+28/12/2026 20:51:22
+==============================================================================
+
+$ docker compose exec -T outils bash -c "python /scripts/telecharger_donnees.py && python /scripts/preparer_donnees.py && du -sh /data/brut/historique /data/prepare/*"
+Fichiers : 64 | volume brut : 199.6 Mo
+Historique : 62 matchs, 227479 actions
+Direct     : 2 matchs, 7158 actions
+185M	/data/brut/historique
+16M	/data/prepare/actions.tsv
+0	/data/prepare/equipes.csv
+2.1M	/data/prepare/flux.jsonl
+8.0K	/data/prepare/matchs.csv
+4.0K	/data/prepare/types_action.csv
+
+--- REUSSI (96 s) ---

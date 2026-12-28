@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<configuration>
+  <!-- Tez tourne en mode local : son dossier de travail reste local (exigence de Tez),
+       tandis que TOUTES les tables sont sur HDFS (voir metastore.warehouse.dir). -->
+  <property><name>fs.defaultFS</name><value>file:///</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+</configuration>

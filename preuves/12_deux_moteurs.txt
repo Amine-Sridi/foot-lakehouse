@@ -1,0 +1,122 @@
+==============================================================================
+ETAPE 12/18 : deux_moteurs - Hive + Iceberg (TP3)
+Hive relit les tables ecrites par Spark
+28/12/2026 21:26:31
+==============================================================================
+
+$ docker compose up -d hive-server
+ Container foot-lakehouse-namenode-1 Running 
+ Container foot-lakehouse-postgres-1 Running 
+ Container foot-lakehouse-postgres-1 Waiting 
+ Container foot-lakehouse-postgres-1 Healthy 
+ Container foot-lakehouse-hive-metastore-1 Starting 
+ Container foot-lakehouse-hive-metastore-1 Started 
+ Container foot-lakehouse-hive-metastore-1 Waiting 
+ Container foot-lakehouse-hive-metastore-1 Healthy 
+ Container foot-lakehouse-hive-server-1 Starting 
+ Container foot-lakehouse-hive-server-1 Started 
+
+$ docker compose exec -T hive-server bash -c "/opt/hive/bin/beeline -u jdbc:hive2://localhost:10000/ -n hive --showHeader=true --outputformat=table -f /hql/verifier_lakehouse.hql 2>&1 | grep -vE '^(INFO|DEBUG)'; exit ${PIPESTATUS[0]}"
+Connecting to jdbc:hive2://localhost:10000/
+Connected to: Apache Hive (version 4.0.1)
+Driver: Hive JDBC (version 4.0.1)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+0: jdbc:hive2://localhost:10000/> -- Hive relit les tables Iceberg ecrites par Spark : deux moteurs, une seule copie des donnees.
+0: jdbc:hive2://localhost:10000/> -- La table est declaree par son emplacement ; Hive en deduit les colonnes grace aux metadonnees Iceberg.
+0: jdbc:hive2://localhost:10000/> CREATE DATABASE IF NOT EXISTS silver;
+No rows affected (2.158 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE DATABASE IF NOT EXISTS gold;
+No rows affected (0.036 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS silver.actions;
+No rows affected (1.865 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE EXTERNAL TABLE silver.actions
+. . . . . . . . . . . . . . . . > STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+. . . . . . . . . . . . . . . . > LOCATION 'hdfs://namenode:9000/lakehouse/silver/actions'
+. . . . . . . . . . . . . . . . > TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false');
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs://namenode:9000/lakehouse/silver/actions'
+TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false')
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs://namenode:9000/lakehouse/silver/actions'
+TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false')
+No rows affected (0.729 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> DROP TABLE IF EXISTS gold.classement;
+No rows affected (0.157 seconds)
+0: jdbc:hive2://localhost:10000/> CREATE EXTERNAL TABLE gold.classement
+. . . . . . . . . . . . . . . . > STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+. . . . . . . . . . . . . . . . > LOCATION 'hdfs://namenode:9000/lakehouse/gold/classement'
+. . . . . . . . . . . . . . . . > TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false');
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs://namenode:9000/lakehouse/gold/classement'
+TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false')
+STORED BY 'org.apache.iceberg.mr.hive.HiveIcebergStorageHandler'
+LOCATION 'hdfs://namenode:9000/lakehouse/gold/classement'
+TBLPROPERTIES ('iceberg.catalog'='location_based_table', 'external.table.purge'='false')
+No rows affected (0.13 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> -- Hive ne connait pas les statistiques d'une table ecrite par Spark : sans cette ligne,
+0: jdbc:hive2://localhost:10000/> -- il repond 0 a COUNT(*) sans lire la table.
+0: jdbc:hive2://localhost:10000/> SET hive.compute.query.using.stats=false;
+No rows affected (0.013 seconds)
+0: jdbc:hive2://localhost:10000/> DESCRIBE silver.actions;
++------------------------------------+---------------------------------+----------+
+|              col_name              |            data_type            | comment  |
++------------------------------------+---------------------------------+----------+
+| id_action                          | string                          |          |
+| id_match                           | int                             |          |
+| numero                             | int                             |          |
+| periode                            | int                             |          |
+| minute                             | int                             |          |
+| seconde                            | int                             |          |
+| ts_action                          | timestamp with local time zone  |          |
+| equipe                             | string                          |          |
+| type_action                        | string                          |          |
+| joueur                             | string                          |          |
+| x                                  | double                          |          |
+| y                                  | double                          |          |
+| issue                              | string                          |          |
+| origine                            | string                          |          |
+| id_type                            | int                             |          |
+| points_attaque                     | int                             |          |
+| est_tir                            | int                             |          |
+| est_but                            | int                             |          |
+|                                    | NULL                            | NULL     |
+| # Partition Transform Information  | NULL                            | NULL     |
+| # col_name                         | transform_type                  | NULL     |
+| ts_action                          | DAY                             | NULL     |
+| id_match                           | BUCKET[4]                       | NULL     |
++------------------------------------+---------------------------------+----------+
+23 rows selected (0.311 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT COUNT(*) AS actions_silver FROM silver.actions;
+Reducer 2        container        INITED      1          0        0        1       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
+Reducer 2        container        INITED      1          0        0        1       0       0  
++-----------------+
+| actions_silver  |
++-----------------+
+| 227479          |
++-----------------+
+1 row selected (7.191 seconds)
+0: jdbc:hive2://localhost:10000/> SELECT equipe, nb_matchs, points, tirs, buts, points_par_match
+. . . . . . . . . . . . . . . . > FROM gold.classement ORDER BY points_par_match DESC LIMIT 5;
+FROM gold.classement ORDER BY points_par_match DESC LIMIT 5
+FROM gold.classement ORDER BY points_par_match DESC LIMIT 5
++------------+------------+---------+-------+-------+-------------------+
+|   equipe   | nb_matchs  | points  | tirs  | buts  | points_par_match  |
++------------+------------+---------+-------+-------+-------------------+
+| Allemagne  | 3          | 1478    | 68    | 6     | 492.7             |
+| Espagne    | 4          | 1950    | 48    | 9     | 487.5             |
+| Brésil     | 5          | 2199    | 95    | 8     | 439.8             |
+| Argentine  | 7          | 2599    | 101   | 15    | 371.3             |
+| Portugal   | 5          | 1759    | 66    | 12    | 351.8             |
++------------+------------+---------+-------+-------+-------------------+
+5 rows selected (1.163 seconds)
+0: jdbc:hive2://localhost:10000/> 
+0: jdbc:hive2://localhost:10000/> [WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory
+Closing: 0: jdbc:hive2://localhost:10000/
+
+--- REUSSI (41 s) ---

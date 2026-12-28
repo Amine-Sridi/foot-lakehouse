@@ -1,0 +1,23 @@
+==============================================================================
+ETAPE 16/18 : groupes - Consommateurs Kafka (TP3)
+Partage des partitions dans un groupe
+28/12/2026 21:24:50
+==============================================================================
+
+$ docker compose exec -T outils bash -c "python /kafka/consommateur.py --nom A --secondes 25"
+[A] partitions attribuees : [0, 1, 2]
+
+$ docker compose exec -T outils bash -c "python /kafka/consommateur.py --nom B --secondes 25"
+[A] partitions attribuees : [2]
+[B] partitions attribuees : [0, 1]
+[A] messages lus par partition : {0: 3638, 2: 3669}
+[A] matchs par partition       : {0: [3857275], 2: [3857257]}
+[B] messages lus par partition : {}
+[B] matchs par partition       : {}
+
+$ docker compose exec -T kafka-1 bash -c "/opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka-1:9092 --describe --group g-demo"
+Consumer group 'g-demo' has no active members.
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+g-demo          actions-foot    2          3669            3669            0               -               -               -
+g-demo          actions-foot    0          3638            3638            0               -               -               -
+--- REUSSI (29 s) ---
